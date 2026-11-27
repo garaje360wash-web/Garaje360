@@ -149,7 +149,7 @@ function subscribeOrders() {
 function header() {
   const p = store.profile;
   return `<header class="topbar">
-    <div class="brand">🏍️ <span id="lav-name">${esc(store.lav?.name || "Garaje360")}</span></div>
+    <div class="brand"><img class="top-logo" src="./icons/logo-sm.webp" alt="" width="34" height="34"><span id="lav-name">${esc(store.lav?.name || "Garaje360")}</span></div>
     <div class="who"><span class="net-dot" id="net" title="Conexión"></span><span id="queue" class="small"></span>
       <span class="hide-sm">${esc(p.name)} · ${ROLE_LABEL[p.role]}</span>
       <button id="logout" class="btn sm ghost">Salir</button></div>
