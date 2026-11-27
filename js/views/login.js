@@ -9,7 +9,7 @@ const redirectUrl = () => location.origin + location.pathname;
 export function renderLogin(root) {
   const savedCode = localStorage.getItem("lavCode") || "";
   root.innerHTML = `<div class="auth-wrap"><div class="auth-card">
-    <div class="brand big">🏍️ <b>Lava</b>Control</div>
+    <div class="brand big">🏍️ <b>Garaje</b>360</div>
     <p class="muted center">Registro, turnos, caja y liquidación de tu lavadero.</p>
     <div class="seg" id="tabs">
       <button data-tab="staff" class="on">Dueño / Caja</button>
@@ -129,7 +129,7 @@ export function renderOnboarding(root, session) {
   const email = session.user.email;
   const name = session.user.user_metadata?.name || "";
   root.innerHTML = `<div class="auth-wrap"><div class="auth-card">
-    <div class="brand big">🏍️ <b>Lava</b>Control</div>
+    <div class="brand big">🏍️ <b>Garaje</b>360</div>
     <h2 class="center">¡Bienvenido${name ? ", " + esc(name) : ""}!</h2>
     <form id="f-lav">
       <h3>Soy el dueño: crear mi lavadero</h3>

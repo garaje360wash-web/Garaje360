@@ -149,7 +149,7 @@ function subscribeOrders() {
 function header() {
   const p = store.profile;
   return `<header class="topbar">
-    <div class="brand">🏍️ <span id="lav-name">${esc(store.lav?.name || "LavaControl")}</span></div>
+    <div class="brand">🏍️ <span id="lav-name">${esc(store.lav?.name || "Garaje360")}</span></div>
     <div class="who"><span class="net-dot" id="net" title="Conexión"></span><span id="queue" class="small"></span>
       <span class="hide-sm">${esc(p.name)} · ${ROLE_LABEL[p.role]}</span>
       <button id="logout" class="btn sm ghost">Salir</button></div>
@@ -185,7 +185,7 @@ function renderShell() {
 
   subs.push(onChange(() => {
     const n = $("#lav-name");
-    if (n) n.textContent = store.lav?.name || "LavaControl";
+    if (n) n.textContent = store.lav?.name || "Garaje360";
     // Insignia: cortesías pendientes (dueño) o vehículos por cobrar (caja)
     const b = $('a[data-r="tablero"] .badge');
     if (b) {

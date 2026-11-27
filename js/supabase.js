@@ -78,7 +78,7 @@ export function live(table, { eq = {}, inList = null, channelFilter, key = (r) =
 
 // ---------------------------------------------- escrituras con cola offline
 // Si no hay internet, la operación se guarda en el navegador y se envía al volver la conexión.
-const QKEY = "lavacontrol-outbox";
+const QKEY = "garaje360-outbox";
 let outbox = JSON.parse(localStorage.getItem(QKEY) || "[]");
 const persist = () => localStorage.setItem(QKEY, JSON.stringify(outbox));
 const queueListeners = new Set();

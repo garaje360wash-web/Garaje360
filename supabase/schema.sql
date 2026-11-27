@@ -1,5 +1,5 @@
 -- =====================================================================
--- LavaControl · Esquema para Supabase
+-- Garaje360 · Esquema para Supabase
 -- Pega TODO este archivo en Supabase → SQL Editor → New query → Run.
 -- Se puede volver a ejecutar: borra y recrea todo (¡también los datos!).
 -- =====================================================================

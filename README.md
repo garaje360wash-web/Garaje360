@@ -1,4 +1,4 @@
-# 🏍️ LavaControl: software para lavaderos (Supabase + GitHub Pages)
+# 🏍️ Garaje360: software para lavaderos (Supabase + GitHub Pages)
 
 Sistema web para administrar un lavadero de motos (y también carros, camionetas, pesados y bicicletas).
 Funciona en el celular, la tablet o el PC, sin instalar nada. También se puede "instalar" como app desde el navegador.
@@ -35,7 +35,7 @@ La comisión se busca en este orden: **% del servicio → % del lavador → % ge
    - **Email**: déjalo habilitado y con **Confirm email ACTIVADO**. Es lo que impide que alguien se haga pasar por un cajero invitado.
    - **Allow anonymous sign-ins: ACTIVAR**. Lo usa el ingreso de lavadores con PIN.
 4. **Authentication → URL Configuration**:
-   - *Site URL*: `https://TU_USUARIO.github.io/lavadero/` (o `http://localhost:3000` mientras pruebas).
+   - *Site URL*: `https://garaje360wash-web.github.io/Garaje360/` (o `http://localhost:3000` mientras pruebas).
    - *Redirect URLs*: agrega las dos anteriores.
 5. **Project Settings → API**: copia la **Project URL** y la clave **anon public** en [`js/supabase-config.js`](js/supabase-config.js).
 
@@ -58,14 +58,14 @@ Abre <http://localhost:3000> y sigue estos pasos:
 ```bash
 git init
 git add .
-git commit -m "LavaControl"
+git commit -m "Garaje360"
 git branch -M main
-git remote add origin https://github.com/TU_USUARIO/lavadero.git
+git remote add origin https://github.com/garaje360wash-web/Garaje360.git
 git push -u origin main
 ```
 
 En GitHub: **Settings → Pages → Source: Deploy from a branch → `main` / `(root)` → Save**.
-En 1 o 2 minutos queda en `https://TU_USUARIO.github.io/lavadero/`. Esa URL debe estar en *Site URL / Redirect URLs* de Supabase (paso 1.4).
+En 1 o 2 minutos queda en `https://garaje360wash-web.github.io/Garaje360/`. Esa URL debe estar en *Site URL / Redirect URLs* de Supabase (paso 1.4).
 
 ## 4. Uso diario
 

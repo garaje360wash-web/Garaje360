@@ -1,6 +1,6 @@
 {
-  "name": "LavaControl",
-  "short_name": "LavaControl",
+  "name": "Garaje360",
+  "short_name": "Garaje360",
   "description": "Gestión de lavadero: registro, turnos, caja y liquidación de lavadores.",
   "start_url": "./",
   "scope": "./",
