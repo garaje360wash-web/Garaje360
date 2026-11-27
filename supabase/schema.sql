@@ -396,7 +396,7 @@ begin
   return json_build_object('id', sid, 'count', oc, 'commission', com, 'vales', vt, 'net', com - vt);
 end $$;
 
-revoke execute on all functions in schema public from anon;
+revoke execute on all functions in schema public from public, anon;
 grant execute on all functions in schema public to authenticated;
 revoke execute on function public.pin_in_use from authenticated;
 
