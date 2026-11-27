@@ -1,6 +1,6 @@
 import { sb, isConfigured, rows, rpc, live, onQueue, pendingWrites, setWriteErrorHandler } from "./supabase.js";
 import { store, emit, onChange, isOwner, setServerOrders } from "./store.js";
-import { $, esc, toast, dateKey, errMsg, ROLE_LABEL } from "./utils.js";
+import { $, esc, toast, dateKey, errMsg, ROLE_LABEL, modal } from "./utils.js";
 import { renderLogin, renderOnboarding, washerLogin } from "./views/login.js";
 import { renderBoard } from "./views/board.js";
 import { renderRegister } from "./views/register.js";
@@ -173,11 +173,20 @@ function renderShell() {
     root.innerHTML = `${header()}<main id="main"><div class="view" id="v"></div></main>`;
     viewCleanup = renderWasher($("#v"));
   } else {
-    const nav = Object.entries(ROUTES)
-      .filter(([, r]) => r.roles.includes(role))
-      .map(([k, r]) => `<a href="#/${k}" data-r="${k}"><span class="ico">${r.icon}</span><span>${r.label}</span><b class="badge hidden"></b></a>`)
-      .join("");
+    // En celular caben 4 pestañas; el resto va en "Más".
+    const mine = Object.entries(ROUTES).filter(([, r]) => r.roles.includes(role));
+    const MAIN = 4;
+    const extras = mine.slice(MAIN);
+    const nav = mine
+      .map(([k, r], i) => `<a href="#/${k}" data-r="${k}" class="${i >= MAIN ? "extra" : ""}"><span class="ico">${r.icon}</span><span>${r.label}</span><b class="badge hidden"></b></a>`)
+      .join("") + (extras.length ? `<a role="button" tabindex="0" class="more-tab" id="more-tab"><span class="ico">☰</span><span>Más</span></a>` : "");
     root.innerHTML = `${header()}<nav class="tabsbar">${nav}</nav><main id="main"></main>`;
+    $("#more-tab")?.addEventListener("click", () => {
+      const m = modal(`<h3>Más opciones</h3><div class="more-grid">${extras.map(([k, r]) =>
+        `<a href="#/${k}" data-close><span class="ico">${r.icon}</span>${r.label}</a>`).join("")}</div>
+        <button class="btn ghost block" data-close>Cerrar</button>`);
+      m.el.closest(".modal-bg").classList.add("sheet");
+    });
     window.onhashchange = route;
     route();
   }
@@ -223,6 +232,7 @@ function route() {
   let r = location.hash.replace(/^#\/?/, "");
   if (!ROUTES[r] || !ROUTES[r].roles.includes(role)) r = "tablero";
   document.querySelectorAll(".tabsbar a").forEach((a) => a.classList.toggle("active", a.dataset.r === r));
+  $("#more-tab")?.classList.toggle("active", !!document.querySelector(`.tabsbar a.extra[data-r="${r}"]`));
   viewCleanup?.();
   const main = $("#main");
   main.innerHTML = `<div class="view"></div>`;

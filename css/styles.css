@@ -274,3 +274,60 @@ details summary { cursor: pointer; color: var(--accent); margin: 8px 0; }
 .steps li.done::before { background: var(--accent); color: #fff; content: "✓"; }
 .steps li.done::after { background: var(--accent); }
 .steps li.cur::before { box-shadow: 0 0 0 4px rgba(225, 6, 0, .2); }
+
+/* ===================== Diseño responsive (celular y tablet) ===================== */
+.more-tab { display: none !important; }
+.more-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0 4px; }
+.more-grid a { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 6px; border: 1px solid var(--line);
+  border-radius: 12px; color: var(--ink); text-decoration: none; font-weight: 600; font-size: .88rem; }
+.more-grid a .ico { font-size: 1.5rem; }
+.more-grid a:active { background: var(--bg); }
+
+@media (max-width: 760px) {
+  /* Barra inferior: 4 pestañas + "Más" */
+  .tabsbar { overflow: visible; }
+  .tabsbar a { flex: 1 1 0; min-width: 0; }
+  .tabsbar a.extra { display: none; }
+  .tabsbar a.more-tab { display: flex !important; }
+  .tabsbar a > span:last-of-type { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .modal-bg.sheet { align-items: flex-end; padding: 0; }
+  .modal-bg.sheet .modal { border-radius: 18px 18px 0 0; max-width: none; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+
+  /* Contenido */
+  main { padding: 12px; }
+  .view, .panel, .grid2 > *, .book-grid > * { min-width: 0; }
+  .panel { padding: 14px; }
+  h2 { font-size: 1.25rem; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .kpi { padding: 10px 12px; }
+  .kpi b { font-size: 1.15rem; }
+  .tbl { font-size: .88rem; }
+  .tbl td, .tbl th { padding: 7px 6px; }
+  input, select { font-size: 16px; } /* evita el zoom automático en iPhone */
+  .row.between.wrap > h2 { width: 100%; }
+
+  /* Tablero: columnas una debajo de otra */
+  .board { grid-template-columns: minmax(0, 1fr); overflow: visible; scroll-snap-type: none; }
+  .col { min-height: 0; }
+
+  /* Página del cliente */
+  .book-grid { grid-template-columns: minmax(0, 1fr); }
+  .svc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .svc-card { padding: 12px; }
+  .svc-price { font-size: 1.15rem; }
+  .svc-pick { grid-template-columns: minmax(0, 1fr); }
+  .slots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pub-hero { padding: 18px; gap: 12px; }
+  .pub-hero h1 { font-size: 1.35rem; }
+  .steps li { font-size: .62rem; }
+  .share { flex-direction: column; align-items: stretch; }
+}
+@media (max-width: 380px) {
+  .svc-grid { grid-template-columns: minmax(0, 1fr); }
+  .kpis { grid-template-columns: minmax(0, 1fr); }
+  .slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* Tablet: el tablero en 2 columnas */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .board { grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; }
+}
