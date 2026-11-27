@@ -51,6 +51,9 @@ const ERRORS = [
   [/rate limit|too many/i, "Demasiados intentos. Espera unos minutos."],
   [/row-level security|permission denied/i, "No tienes permiso para esta acción."],
   [/failed to fetch|network/i, "Sin conexión a internet."],
+  [/lavaderos_slug_key/i, "Esa dirección ya la usa otro lavadero. Prueba otra."],
+  [/lavaderos_slug_check/i, "La dirección solo puede tener minúsculas, números y guiones (3 a 40)."],
+  [/lavaderos_hours_check/i, "Revisa el horario: la apertura debe ser antes del cierre."],
   [/duplicate key/i, "Ese registro ya existe."],
 ];
 export const errMsg = (e) => {
@@ -138,3 +141,37 @@ export function bars(rows, { fmtVal = money } = {}) {
     )
     .join("")}</div>`;
 }
+
+export const BOOKING = {
+  pendiente: { label: "Por confirmar", cls: "warn" },
+  confirmada: { label: "Confirmada", cls: "ok" },
+  llego: { label: "Llegó", cls: "" },
+  cancelada: { label: "Cancelada", cls: "muted" },
+  no_vino: { label: "No vino", cls: "muted" },
+};
+/** Enlace de WhatsApp. Celulares colombianos de 10 dígitos reciben el +57. */
+export const waLink = (phone, text = "") => {
+  let p = digits(phone);
+  if (p.length === 10 && p.startsWith("3")) p = "57" + p;
+  return `https://wa.me/${p}${text ? "?text=" + encodeURIComponent(text) : ""}`;
+};
+export const hourStr = (hm) => {
+  const [h, m] = String(hm || "").split(":").map(Number);
+  if (isNaN(h)) return "";
+  return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "a. m." : "p. m."}`;
+};
+export const publicUrl = (slug) => `${location.origin}${location.pathname}#/r/${slug}`;
+
+// Categorías de gastos
+export const EXPENSE_CATS = {
+  insumos: { label: "Insumos", icon: "🧴" },
+  agua: { label: "Agua", icon: "💧" },
+  energia: { label: "Energía", icon: "⚡" },
+  arriendo: { label: "Arriendo", icon: "🏠" },
+  nomina: { label: "Pagos a personal", icon: "👷" },
+  otros: { label: "Otros", icon: "📦" },
+};
+export const catOf = (x) => EXPENSE_CATS[x?.category] || EXPENSE_CATS.otros;
+export const INSUMOS_SUGERIDOS = ["Shampoo", "Desengrasante", "Cera", "Silicona", "Abrillantador de llantas", "Polish", "Microfibras",
+  "Esponjas", "Cepillos", "Ambientador", "Limpiavidrios", "Jabón", "Hidrolavadora (repuestos)", "Recibo de agua", "Carrotanque de agua"];
+export const monthEnd = (k) => { const [y, m] = k.split("-").map(Number); return dateKey(new Date(y, m, 0)); };

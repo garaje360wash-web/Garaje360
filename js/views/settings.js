@@ -1,5 +1,7 @@
 import { store, onChange, save, methods, defaultPct, CASH } from "../store.js";
-import { $, esc, money, VEHICLES, parseMoney, fmtInput, moneyInput, modal, toast } from "../utils.js";
+import { $, $$, esc, money, VEHICLES, parseMoney, fmtInput, moneyInput, modal, toast, publicUrl } from "../utils.js";
+
+const DAYS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 
 export function renderSettings(el) {
   el.innerHTML = `
@@ -10,6 +12,24 @@ export function renderSettings(el) {
         <label>Comisión general de lavadores (%)<input name="pct" inputmode="numeric"></label>
         <label class="span2">Medios de pago (separados por coma; "Efectivo" siempre va primero)<input name="methods"></label>
         <div class="span2 row between"><span class="small">Código para que los lavadores entren: <b class="code" id="lav-code"></b></span>
+          <button class="btn primary">Guardar</button></div>
+      </form>
+    </section>
+    <section class="panel">
+      <h3>🌐 Página para clientes (precios y reservas)</h3>
+      <form id="pub-form" class="grid2">
+        <label class="check span2"><input type="checkbox" name="enabled"> Recibir reservas en línea</label>
+        <label class="span2">Dirección de tu página
+          <div class="row nowrap"><span class="small muted">…/#/r/</span><input name="slug" maxlength="40" placeholder="garaje360"></div></label>
+        <label>WhatsApp del lavadero<input name="phone" inputmode="tel" placeholder="3001234567"></label>
+        <label>Dirección física<input name="address" placeholder="Calle 80 # 20-15, Bogotá"></label>
+        <label>Abre<input type="time" name="open" step="900"></label>
+        <label>Cierra<input type="time" name="close" step="900"></label>
+        <label>Cada turno dura (minutos)<input name="slot" inputmode="numeric"></label>
+        <label>Vehículos por turno<input name="cap" inputmode="numeric"></label>
+        <div class="span2"><span class="small">Días cerrados:</span>
+          <div class="chips" id="closed">${DAYS.map((d, i) => `<button type="button" class="chip" data-day="${i}">${d}</button>`).join("")}</div></div>
+        <div class="span2 row between wrap"><a id="pub-link" target="_blank" rel="noopener" class="small"></a>
           <button class="btn primary">Guardar</button></div>
       </form>
     </section>
@@ -26,6 +46,48 @@ export function renderSettings(el) {
     $("#lav-code", el).textContent = store.lav?.code || "";
   };
   fill();
+
+  // ---- página pública
+  const pf = $("#pub-form", el);
+  let closed = [];
+  const drawClosed = () => $$("#closed .chip", el).forEach((c) => c.classList.toggle("on", closed.includes(Number(c.dataset.day))));
+  const fillPub = () => {
+    const l = store.lav || {};
+    pf.enabled.checked = l.bookingEnabled !== false;
+    pf.slug.value = l.slug || "";
+    pf.phone.value = l.phone || "";
+    pf.address.value = l.address || "";
+    pf.open.value = l.openTime || "08:00";
+    pf.close.value = l.closeTime || "18:00";
+    pf.slot.value = l.slotMinutes ?? 30;
+    pf.cap.value = l.slotCapacity ?? 2;
+    closed = [...(l.closedDays || [])];
+    drawClosed();
+    const a = $("#pub-link", el);
+    a.href = l.slug ? publicUrl(l.slug) : "#";
+    a.textContent = l.slug ? "Ver mi página ↗" : "";
+  };
+  fillPub();
+  $("#closed", el).addEventListener("click", (e) => {
+    const c = e.target.closest("[data-day]");
+    if (!c) return;
+    const d = Number(c.dataset.day);
+    closed = closed.includes(d) ? closed.filter((x) => x !== d) : [...closed, d].sort();
+    drawClosed();
+  });
+  pf.onsubmit = (e) => {
+    e.preventDefault();
+    const slug = pf.slug.value.trim().toLowerCase();
+    if (!/^[a-z0-9][a-z0-9-]{2,39}$/.test(slug)) return toast("La dirección: solo minúsculas, números y guiones (mínimo 3)", "err");
+    if (!pf.open.value || !pf.close.value || pf.open.value >= pf.close.value) return toast("La hora de apertura debe ser antes del cierre", "err");
+    const slot = Number(pf.slot.value), cap = Number(pf.cap.value);
+    if (!(slot >= 10 && slot <= 240)) return toast("El turno debe durar entre 10 y 240 minutos", "err");
+    if (!(cap >= 1 && cap <= 50)) return toast("Vehículos por turno: entre 1 y 50", "err");
+    save({ kind: "update", table: "lavaderos", match: { id: store.lid }, values: {
+      bookingEnabled: pf.enabled.checked, slug, phone: pf.phone.value.trim(), address: pf.address.value.trim(),
+      openTime: pf.open.value.slice(0, 5), closeTime: pf.close.value.slice(0, 5), slotMinutes: slot, slotCapacity: cap, closedDays: closed,
+    } }, "Página de clientes guardada");
+  };
 
   f.onsubmit = (e) => {
     e.preventDefault();
@@ -83,6 +145,6 @@ export function renderSettings(el) {
   });
 
   drawSvcs();
-  const off = onChange(() => { drawSvcs(); if (!f.contains(document.activeElement)) fill(); });
+  const off = onChange(() => { drawSvcs(); if (!f.contains(document.activeElement)) fill(); if (!pf.contains(document.activeElement)) fillPub(); });
   return off;
 }

@@ -14,12 +14,15 @@ Funciona en el celular, la tablet o el PC, sin instalar nada. También se puede 
 | **Turnos automáticos** | Asigna el vehículo al lavador con menos carga. También se puede elegir o cambiar a mano. |
 | **Tablero en vivo** | Columnas *En cola → Lavando → Listo/por cobrar → Cobrado*. Se actualiza al instante en todos los dispositivos. |
 | **Cobro** | Permite pagos divididos (ej. $10.000 en efectivo + $12.000 Nequi + $8.000 Daviplata) y calcula el cambio. |
+| **Página para clientes** | Sin cuenta ni contraseña, el cliente ve los **precios** y **reserva** día y hora. Después sigue su reserva en vivo: *confirmada → en cola → lavando → lista*. |
+| **Reservas** | La caja ve las reservas del día, las confirma por WhatsApp y, cuando el cliente llega, con un toque pasa a *Registrar* con todo lleno. |
+| **Gastos** | Registro de **insumos**, **agua**, energía, arriendo y otros: insumo y valor. Resumen del mes y en qué insumos se gasta más. |
 | **Caja** | Lleva la base inicial, los egresos y los vales, y muestra el **efectivo que debe haber en el cajón**. Al cierre se cuenta el efectivo y se registra la diferencia. |
 | **Lavadores** | Entran con **código del lavadero + PIN de 5 dígitos** (sin correo). Ven sus vehículos, lo que ganaron hoy, sus vales y sus liquidaciones. |
 | **Vales y liquidación** | Calcula la comisión por periodo, descuenta los vales y da el neto a pagar. Lo pagado queda marcado para no pagarlo dos veces. |
 | **Cortesías** | Un servicio gratis solo pasa si el dueño lo aprueba. La base de datos lo hace cumplir. |
 | **Roles** | *Dueño* (todo), *Caja* (registro, cobro, caja, vales) y *Lavador* (solo su portal). |
-| **Reportes** | Ingresos por día, medios de pago, servicios más vendidos, comisiones, tipo de vehículo, horas pico, clientes frecuentes y utilidad aproximada. |
+| **Reportes** | **Ingresos vs gastos**: utilidad, margen, costo de insumos y de agua por lavado, comparación con el periodo anterior y detalle día por día. También medios de pago, servicios más vendidos, comisiones, horas pico y clientes frecuentes. |
 | **Cortes de internet** | Si se cae la conexión con la app abierta, los registros y cobros se guardan en el navegador y se envían solos al volver. |
 | **Multi-lavadero** | Cada lavadero que se registra ve solo sus propios datos. |
 
@@ -31,6 +34,7 @@ La comisión se busca en este orden: **% del servicio → % del lavador → % ge
 2. **SQL Editor → New query**: pega todo el contenido de [`supabase/schema.sql`](supabase/schema.sql) y dale **Run**.
    Crea las tablas, la seguridad (RLS), las funciones y el tiempo real.
    ⚠️ Si lo vuelves a ejecutar, **borra todos los datos**.
+   Luego, en otra *New query*, pega y ejecuta [`supabase/actualizacion.sql`](supabase/actualizacion.sql) (reservas y gastos). Este **no** borra nada.
 3. **Authentication → Sign In / Providers**:
    - **Email**: déjalo habilitado y con **Confirm email ACTIVADO**. Es lo que impide que alguien se haga pasar por un cajero invitado.
    - **Allow anonymous sign-ins: ACTIVAR**. Lo usa el ingreso de lavadores con PIN.
@@ -77,6 +81,9 @@ En 1 o 2 minutos queda en `https://garaje360wash-web.github.io/Garaje360/`. Esa 
 4. **Cierre**: en *Caja* se escribe la base de la mañana y, al final del día, el efectivo contado → **Cerrar caja**.
 5. **Pago a lavadores**: *Equipo → Liquidación* → lavador + fechas → **Calcular** → **Registrar liquidación**.
 
+6. **Página para clientes**: en *Ajustes → Página para clientes* pon el WhatsApp, la dirección y el horario. El enlace (`…/#/r/tu-lavadero`) se copia desde *Reservas* para compartirlo por WhatsApp, Instagram o un QR.
+7. **Gastos**: en *Gastos* elige la categoría (insumos, agua…), escribe el insumo y el valor. Si se pagó con plata del cajón, déjalo marcado para que la caja lo descuente.
+
 ## Estructura
 
 ```
@@ -87,6 +94,7 @@ js/supabase.js          cliente, consultas en vivo (Realtime) y cola de escritur
 js/store.js             estado compartido y reglas de negocio (turnos, comisiones)
 js/views/*.js           pantallas: login, tablero, registro, cobro, caja, equipo, reportes, ajustes, lavador
 supabase/schema.sql     tablas, RLS, funciones (PIN, liquidación, invitaciones) y realtime
+supabase/actualizacion.sql  reservas, página pública y categorías de gastos (se ejecuta después)
 sw.js, manifest.json    para instalar como app
 ```
 

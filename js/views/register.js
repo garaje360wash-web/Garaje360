@@ -6,9 +6,12 @@ export function renderRegister(el) {
   let type = "moto";
   let serviceId = null;
   let lookupTimer = null;
+  let booking = store.prefill; // viene de "Reservas → Llegó"
+  store.prefill = null;
 
   el.innerHTML = `<div class="panel narrow">
     <h2>Registrar vehículo</h2>
+    <div id="from-booking"></div>
     <form id="rf" autocomplete="off">
       <div class="chips" id="types">${Object.entries(VEHICLES).map(([k, v]) =>
         `<button type="button" class="chip ${k === type ? "on" : ""}" data-type="${k}">${v.icon} ${v.label}</button>`).join("")}</div>
@@ -118,6 +121,11 @@ export function renderRegister(el) {
       createdBy: store.profile.userId, createdByName: store.profile.name,
     };
     addOrder(order);
+    if (booking) {
+      save({ kind: "update", table: "bookings", match: { id: booking.bookingId }, values: { status: "llego", orderId: order.id } });
+      booking = null;
+      $("#from-booking", el).innerHTML = "";
+    }
     if (key)
       save({ kind: "rpc", fn: "touch_client", args: {
         p_key: key, p_plate: plate, p_type: type, p_name: order.clientName, p_phone: order.phone,
@@ -134,6 +142,17 @@ export function renderRegister(el) {
 
   setType("moto");
   drawWashers();
+  if (booking) {
+    $("#from-booking", el).innerHTML = `<p class="tag ok">📅 Reserva de ${esc(booking.name)}: revisa y registra.</p>`;
+    setType(booking.vehicleType || "moto");
+    f.plate.value = booking.plate;
+    f.name.value = booking.name;
+    f.phone.value = booking.phone;
+    f.notes.value = booking.notes;
+    const svc = store.services.find((x) => x.id === booking.serviceId && x.vehicleType === type);
+    if (svc) { serviceId = svc.id; f.price.value = fmtInput(svc.price); drawServices(); }
+    lookup();
+  }
   const off = onChange(() => { drawServices(); if (document.activeElement?.id !== "washer-sel") drawWashers(); });
   return () => { off(); clearTimeout(lookupTimer); };
 }

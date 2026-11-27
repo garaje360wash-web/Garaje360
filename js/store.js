@@ -9,6 +9,8 @@ export const store = {
   services: [],
   washers: [],
   orders: new Map(), // órdenes de hoy + pendientes (con cambios locales aplicados)
+  bookings: [], // reservas de hoy en adelante
+  prefill: null, // datos para "Registrar" cuando llega una reserva
 };
 
 const listeners = new Set();

@@ -1,6 +1,6 @@
 import { live } from "../supabase.js";
 import { store, isOwner, save, methods, CASH } from "../store.js";
-import { $, esc, money, dateKey, dateStr, timeStr, parseMoney, fmtInput, moneyInput, redraw, sum, toast, confirmBox, errMsg } from "../utils.js";
+import { $, esc, money, dateKey, dateStr, timeStr, parseMoney, fmtInput, moneyInput, redraw, sum, toast, confirmBox, errMsg, EXPENSE_CATS, catOf, INSUMOS_SUGERIDOS } from "../utils.js";
 
 export function renderCash(el) {
   let date = dateKey();
@@ -31,7 +31,7 @@ export function renderCash(el) {
     for (const o of paid) for (const p of o.payments || []) byMethod[p.method] = (byMethod[p.method] || 0) + p.amount;
     const sales = sum(paid, (o) => o.total);
     const cashSales = byMethod[CASH] || 0;
-    const exp = sum(data.expenses, (x) => x.amount);
+    const exp = sum(data.expenses.filter((x) => x.paidCash !== false), (x) => x.amount); // solo lo que salió del cajón
     const vales = sum(data.vales, (x) => x.amount);
     const base = Number(data.close?.base) || 0;
     return { paid, byMethod, sales, cashSales, exp, vales, base, expected: base + cashSales - exp - vales };
@@ -44,7 +44,7 @@ export function renderCash(el) {
     redraw(body, `
       <div class="kpis">
         <div class="kpi"><span>Ventas</span><b>${money(c.sales)}</b><small>${c.paid.length} servicios${courtesies ? ` · ${courtesies} cortesías` : ""}</small></div>
-        <div class="kpi"><span>Egresos + vales</span><b>${money(c.exp + c.vales)}</b></div>
+        <div class="kpi"><span>Gastos + vales</span><b>${money(c.exp + c.vales)}</b></div>
         <div class="kpi good"><span>Efectivo esperado en el cajón</span><b>${money(c.expected)}</b></div>
       </div>
 
@@ -58,7 +58,7 @@ export function renderCash(el) {
             <tr><td>Base inicial</td><td class="r">
               <input id="base" data-fresh inputmode="numeric" class="inline-money" value="${fmtInput(c.base)}" ${closed ? "disabled" : ""}></td></tr>
             <tr><td>+ Ventas en efectivo</td><td class="r">${money(c.cashSales)}</td></tr>
-            <tr><td>− Egresos</td><td class="r">${money(c.exp)}</td></tr>
+            <tr><td>− Gastos de caja</td><td class="r">${money(c.exp)}</td></tr>
             <tr><td>− Vales a lavadores</td><td class="r">${money(c.vales)}</td></tr>
             <tr class="total"><td>= Efectivo esperado</td><td class="r">${money(c.expected)}</td></tr>
           </table>
@@ -72,11 +72,12 @@ export function renderCash(el) {
         </section>
 
         <section class="panel">
-          <h3>Egresos del día</h3>
-          ${closed ? "" : `<div class="row"><input id="exp-concept" placeholder="Concepto (jabón, almuerzo…)">
+          <h3>Gastos pagados de la caja</h3>
+          ${closed ? "" : `<div class="row wrap"><select id="exp-cat">${Object.entries(EXPENSE_CATS).map(([k, c]) => `<option value="${k}">${c.icon} ${c.label}</option>`).join("")}</select>
+            <input id="exp-concept" placeholder="Insumo o concepto" list="exp-sug"><datalist id="exp-sug">${INSUMOS_SUGERIDOS.map((x) => `<option value="${esc(x)}">`).join("")}</datalist>
             <input id="exp-amount" inputmode="numeric" placeholder="Valor" class="w120"><button class="btn" id="add-exp">Agregar</button></div>`}
-          <table class="tbl">${data.expenses.sort((a, b) => a.createdMs - b.createdMs).map((x) => `<tr><td>${esc(x.concept)} <small class="muted">${timeStr(x.createdMs)}</small></td>
-            <td class="r">${money(x.amount)} ${isOwner() && !closed ? `<button class="btn xs ghost" data-del-exp="${x.id}">✕</button>` : ""}</td></tr>`).join("") || `<tr><td class="muted">Sin egresos</td></tr>`}</table>
+          <table class="tbl">${data.expenses.sort((a, b) => a.createdMs - b.createdMs).map((x) => `<tr class="${x.paidCash === false ? "off" : ""}"><td>${catOf(x).icon} ${esc(x.concept)} <small class="muted">${timeStr(x.createdMs)}${x.paidCash === false ? " · no salió de caja" : ""}</small></td>
+            <td class="r">${money(x.amount)} ${isOwner() && !closed ? `<button class="btn xs ghost" data-del-exp="${x.id}">✕</button>` : ""}</td></tr>`).join("") || `<tr><td class="muted">Sin gastos · <a href="#/gastos">ver todos los gastos</a></td></tr>`}</table>
           <h3>Vales entregados</h3>
           <table class="tbl">${data.vales.map((v) => `<tr><td>${esc(v.washerName)} <small class="muted">${esc(v.note || "")}</small></td><td class="r">${money(v.amount)}</td></tr>`).join("") || `<tr><td class="muted">Sin vales · <a href="#/equipo">registrar vale</a></td></tr>`}</table>
           <h3>Cobros (${c.paid.length})</h3>
@@ -107,7 +108,7 @@ export function renderCash(el) {
       const concept = $("#exp-concept", body).value.trim();
       const amount = parseMoney($("#exp-amount", body).value);
       if (!concept || !amount) return toast("Escribe concepto y valor", "err");
-      const x = { id: crypto.randomUUID(), lavaderoId: store.lid, concept, amount, dateKey: date, createdMs: Date.now(), createdBy: store.profile.name };
+      const x = { id: crypto.randomUUID(), lavaderoId: store.lid, category: $("#exp-cat", body).value, concept, amount, dateKey: date, paidCash: true, createdMs: Date.now(), createdBy: store.profile.name };
       data.expenses.push(x);
       draw();
       save({ kind: "insert", table: "expenses", values: x });

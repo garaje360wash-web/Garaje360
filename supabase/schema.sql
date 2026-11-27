@@ -8,7 +8,7 @@ create extension if not exists pgcrypto with schema extensions;
 
 drop table if exists public.login_attempts, public.cash_closes, public.expenses, public.settlements,
   public.vales, public.orders, public.clients, public.services, public.invites, public.profiles,
-  public.washer_pins, public.washers, public.lavaderos cascade;
+  public.washer_pins, public.washers, public.bookings, public.lavaderos cascade;
 
 -- ---------------------------------------------------------------- tablas
 create table public.lavaderos (

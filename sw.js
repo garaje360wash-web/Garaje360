@@ -1,5 +1,5 @@
 // Service worker: guarda la app para que abra aunque no haya internet (red primero, caché de respaldo).
-const CACHE = "garaje360-v4";
+const CACHE = "garaje360-v5";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", (e) => {

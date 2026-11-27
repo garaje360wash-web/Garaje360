@@ -9,13 +9,19 @@ import { renderTeam } from "./views/team.js";
 import { renderReports } from "./views/reports.js";
 import { renderSettings } from "./views/settings.js";
 import { renderWasher } from "./views/washer.js";
+import { renderBookings } from "./views/bookings.js";
+import { renderExpenses } from "./views/expenses.js";
+import { renderPublic } from "./views/public.js";
 
 const root = $("#app");
+const PUBLIC_RE = /^#\/(r|reserva)\/([\w-]+)/;
 
 const ROUTES = {
   tablero: { label: "Tablero", icon: "📋", roles: ["owner", "cashier"], view: renderBoard },
+  reservas: { label: "Reservas", icon: "📅", roles: ["owner", "cashier"], view: renderBookings },
   registrar: { label: "Registrar", icon: "➕", roles: ["owner", "cashier"], view: renderRegister },
   caja: { label: "Caja", icon: "💵", roles: ["owner", "cashier"], view: renderCash },
+  gastos: { label: "Gastos", icon: "🧾", roles: ["owner", "cashier"], view: renderExpenses },
   equipo: { label: "Equipo", icon: "👥", roles: ["owner", "cashier"], view: renderTeam },
   reportes: { label: "Reportes", icon: "📊", roles: ["owner"], view: renderReports },
   ajustes: { label: "Ajustes", icon: "⚙️", roles: ["owner"], view: renderSettings },
@@ -36,7 +42,7 @@ function stopSession() {
   viewCleanup = null;
   clearInterval(dayTimer);
   window.onhashchange = null;
-  Object.assign(store, { lav: null, services: [], washers: [], orders: new Map(), profile: null, lid: null });
+  Object.assign(store, { lav: null, services: [], washers: [], orders: new Map(), bookings: [], prefill: null, profile: null, lid: null });
 }
 
 export function screen(html) {
@@ -50,16 +56,20 @@ export async function logout() {
 
 function noAccess(msg) {
   stopSession();
-  screen(`<div class="brand big">🏍️ <b>Lava</b>Control</div><p>${esc(msg)}</p>
+  screen(`<img class="auth-logo" src="./icons/logo.webp" alt="Garaje360" width="180" height="180"><p>${esc(msg)}</p>
     <button class="btn primary" id="out">Cerrar sesión</button>`);
   $("#out").onclick = logout;
 }
 
 if (!isConfigured) {
-  screen(`<div class="brand big">🏍️ <b>Lava</b>Control</div>
+  screen(`<img class="auth-logo" src="./icons/logo.webp" alt="Garaje360" width="180" height="180">
     <h2>Falta configurar Supabase</h2>
     <p>Edita <code>js/supabase-config.js</code> con la URL y la clave <i>anon</i> de tu proyecto.
     Las instrucciones están en el <code>README.md</code>.</p>`);
+} else if (PUBLIC_RE.test(location.hash)) {
+  // Página pública para clientes: precios, reservas y seguimiento (sin iniciar sesión).
+  const [, kind, id] = location.hash.match(PUBLIC_RE);
+  renderPublic(root, kind, id);
 } else {
   sb.auth.onAuthStateChange((event, session) => {
     // No llamar a Supabase dentro del callback (recomendación oficial): diferirlo.
@@ -122,7 +132,8 @@ function startSession() {
         store.services = list.sort((a, b) => (a.vehicleType || "").localeCompare(b.vehicleType || "") || a.price - b.price);
         emit();
       }, onErr),
-      live("washers", { eq: { lavaderoId: lid }, channelFilter: byLav }, (list) => { store.washers = list; emit(); }, onErr)
+      live("washers", { eq: { lavaderoId: lid }, channelFilter: byLav }, (list) => { store.washers = list; emit(); }, onErr),
+      live("bookings", { eq: { lavaderoId: lid }, gte: ["dateKey", dateKey()], channelFilter: byLav }, (list) => { store.bookings = list; emit(); }, () => {})
     );
     subscribeOrders();
   }
@@ -195,6 +206,13 @@ function renderShell() {
         : os.filter((o) => o.status === "listo").length;
       b.textContent = count;
       b.classList.toggle("hidden", !count);
+    }
+    // Insignia: reservas por confirmar
+    const rb = $('a[data-r="reservas"] .badge');
+    if (rb) {
+      const n = store.bookings.filter((x) => x.status === "pendiente").length;
+      rb.textContent = n;
+      rb.classList.toggle("hidden", !n);
     }
   }));
   emit();

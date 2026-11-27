@@ -36,17 +36,18 @@ let seq = 0;
  * Consulta "en vivo": carga inicial + cambios por Realtime.
  * eq: { campoCamel: valor }, inList: [campoCamel, [valores]], channelFilter: filtro de Realtime ("lavadero_id=eq.X").
  */
-export function live(table, { eq = {}, inList = null, channelFilter, key = (r) => r.id }, onRows, onErr) {
+export function live(table, { eq = {}, inList = null, gte = null, channelFilter, key = (r) => r.id }, onRows, onErr) {
   const map = new Map();
   let alive = true;
   const matches = (r) =>
-    Object.entries(eq).every(([k, v]) => r[k] === v) && (!inList || inList[1].includes(r[inList[0]]));
+    Object.entries(eq).every(([k, v]) => r[k] === v) && (!inList || inList[1].includes(r[inList[0]])) && (!gte || String(r[gte[0]] ?? "") >= gte[1]);
   const push = () => alive && onRows([...map.values()]);
   const load = async () => {
     try {
       let q = sb.from(table).select("*");
       for (const [k, v] of Object.entries(eq)) q = q.eq(snake(k), v);
       if (inList) q = q.in(snake(inList[0]), inList[1]);
+      if (gte) q = q.gte(snake(gte[0]), gte[1]);
       const data = check(await q);
       map.clear();
       data.map(toCamel).forEach((r) => map.set(key(r), r));
