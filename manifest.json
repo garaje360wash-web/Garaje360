@@ -1,0 +1,12 @@
+{
+  "name": "LavaControl",
+  "short_name": "LavaControl",
+  "description": "Gestión de lavadero: registro, turnos, caja y liquidación de lavadores.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f2a4a",
+  "theme_color": "#0f2a4a",
+  "lang": "es",
+  "icons": [{ "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
